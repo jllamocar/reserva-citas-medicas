@@ -33,6 +33,14 @@ Completa `.env` con tus valores. Está en `.gitignore`: **no lo subas**. Tambié
 | `SUPABASE_BUCKET` | Bucket de fotos (por defecto `photos`) |
 | `API_KEY` | OpenAI |
 
+> **Importante: usa tus propias claves.** El repositorio no incluye credenciales y `.env.example` solo trae valores de ejemplo. Antes de arrancar el backend debes actualizar en `mediapp-backend/.env`:
+>
+> - **Base de datos:** `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`
+> - **OpenAI:** `API_KEY`
+> - **Supabase:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`
+>
+> Si una clave se expone, genera otra en el panel del proveedor, revoca la anterior, actualiza `.env` y reinicia el backend.
+
 ### Servidores MCP
 
 El backend necesita `medical-mcp` para arrancar:
