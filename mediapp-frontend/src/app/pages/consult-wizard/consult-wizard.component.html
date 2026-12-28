@@ -1,0 +1,188 @@
+@if (consultStore.$error()) {
+    <p class="invalid" role="alert">No se pudieron cargar los datos de la consulta.</p>
+}
+
+<mat-stepper linear #stepper>
+
+    <mat-step label="Principal" [completed]="consultForm.$principalComplete()">
+        <div class="example-container">
+            <mat-form-field>
+                <mat-label>PATIENT</mat-label>
+                <mat-select [formField]="consultForm.$form.patient">
+                    @for (patient of consultStore.$patients(); track patient.idPatient) {
+                        <mat-option [value]="patient">{{patient.firstName}} {{patient.lastName}}</mat-option>
+                    }
+                </mat-select>
+                @if (consultForm.$form.patient().invalid() && consultForm.$form.patient().touched()) {
+                    <small class="invalid">Es obligatorio</small>
+                }
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>DATE</mat-label>
+                <input matInput [matDatepicker]="picker" [formField]="consultForm.$form.consultDate">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                @if (consultForm.$form.consultDate().invalid() && consultForm.$form.consultDate().touched()) {
+                    <small class="invalid">Es obligatoria, desde hoy en adelante</small>
+                }
+            </mat-form-field>
+
+            <section aria-label="Details">
+                <mat-form-field>
+                    <mat-label>DIAGNOSIS</mat-label>
+                    <input matInput placeholder="Diagnosis" [formField]="consultForm.$form.diagnosis">
+                    @if (consultForm.$form.diagnosis().invalid() && consultForm.$form.diagnosis().touched()) {
+                        <small class="invalid">Es obligatorio, maximo {{maxDiagnosis}} caracteres</small>
+                    }
+                </mat-form-field>
+
+                <mat-form-field>
+                    <mat-label>TREATMENT</mat-label>
+                    <textarea matInput placeholder="Treatment" [formField]="consultForm.$form.treatment"></textarea>
+                    @if (consultForm.$form.treatment().invalid() && consultForm.$form.treatment().touched()) {
+                        <small class="invalid">Es obligatorio, maximo {{maxTreatment}} caracteres</small>
+                    }
+                </mat-form-field>
+
+                <button mat-stroked-button type="button" [disabled]="!consultForm.$canAddDetail()" (click)="consultForm.addDetail()">
+                    <span>Add Detail</span>
+                    <mat-icon>add</mat-icon>
+                </button>
+
+                <mat-accordion>
+                    @for (detail of consultForm.$details(); track $index) {
+                        <mat-expansion-panel>
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>{{detail.diagnosis}}</mat-panel-title>
+                            </mat-expansion-panel-header>
+
+                            <p>{{detail.treatment}}</p>
+
+                            <button mat-flat-button type="button" class="cancel-button" (click)="consultForm.removeDetail($index)">
+                                <span>Remove</span>
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </mat-expansion-panel>
+                    }
+                </mat-accordion>
+            </section>
+
+            <section aria-label="Exams">
+                <mat-form-field>
+                    <mat-label>EXAM</mat-label>
+                    <input matInput [matAutocomplete]="examAuto" [value]="consultForm.$examQuery()" (input)="onExamInput($event)">
+                    <mat-autocomplete #examAuto="matAutocomplete" [displayWith]="examLabel" (optionSelected)="onExamSelected($event)">
+                        @for (exam of $filteredExams(); track exam.idExam) {
+                            <mat-option [value]="exam">{{exam.nameExam}}</mat-option>
+                        }
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <button mat-stroked-button type="button" [disabled]="!consultForm.$examToAdd()" (click)="consultForm.addExam()">
+                    <span>Add Exam</span>
+                    <mat-icon>add</mat-icon>
+                </button>
+
+                <mat-list>
+                    @for (exam of consultForm.$exams(); track exam.idExam) {
+                        <mat-list-item>
+                            <span matListItemTitle>{{exam.nameExam}}</span>
+                            <button matListItemMeta mat-icon-button type="button" [attr.aria-label]="'Quitar ' + exam.nameExam" (click)="consultForm.removeExam(exam.idExam)">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </mat-list-item>
+                    }
+                </mat-list>
+            </section>
+
+            <section class="medic-grid" aria-label="Medic">
+                @for (medic of consultStore.$medics(); track medic.idMedic) {
+                    <mat-card appearance="outlined" class="medic-card" role="button" tabindex="0"
+                        [ngClass]="{ 'medic-card-selected': consultForm.$medic()?.idMedic === medic.idMedic }"
+                        [attr.aria-pressed]="consultForm.$medic()?.idMedic === medic.idMedic"
+                        (click)="consultForm.$medic.set(medic)"
+                        (keydown.enter)="consultForm.$medic.set(medic)"
+                        (keydown.space)="$event.preventDefault(); consultForm.$medic.set(medic)">
+                        <mat-card-header>
+                            <mat-card-title>{{medic.primaryName}} {{medic.surname}}</mat-card-title>
+                            <mat-card-subtitle>{{medic.cmpMedic}}</mat-card-subtitle>
+                        </mat-card-header>
+                        <mat-card-content class="medic-card-content">
+                            @if (medic.photo) {
+                                <img class="medic-card-photo" [src]="medic.photo" [alt]="'Foto de ' + medic.primaryName + ' ' + medic.surname" width="96" height="96" loading="lazy">
+                            } @else {
+                                <mat-icon class="medic-card-placeholder">person</mat-icon>
+                            }
+                        </mat-card-content>
+                    </mat-card>
+                }
+            </section>
+        </div>
+
+        <div class="actions">
+            @if (!consultForm.$principalComplete()) {
+                <span class="hint" role="status">Falta paciente, fecha, al menos un detalle o medico.</span>
+            }
+
+            <button mat-flat-button type="button" matStepperNext [disabled]="!consultForm.$principalComplete()">
+                <span>Next</span>
+                <mat-icon>navigate_next</mat-icon>
+            </button>
+        </div>
+    </mat-step>
+
+    <mat-step label="N° Consult" [completed]="!!consultForm.$numConsult()">
+        <mat-grid-list cols="10" rowHeight="48px">
+            @for (number of consultForm.consultNumbers; track number) {
+                <mat-grid-tile>
+                    <button type="button" class="number-button"
+                        [class.number-button-selected]="consultForm.$numConsult() === number"
+                        [attr.aria-pressed]="consultForm.$numConsult() === number"
+                        (click)="consultForm.$numConsult.set(number)">{{number}}</button>
+                </mat-grid-tile>
+            }
+        </mat-grid-list>
+
+        <div class="actions">
+            <button mat-stroked-button type="button" matStepperPrevious>
+                <mat-icon>navigate_before</mat-icon>
+                <span>Back</span>
+            </button>
+
+            <button mat-flat-button type="button" (click)="nextManualStep()">
+                <span>Next</span>
+                <mat-icon>navigate_next</mat-icon>
+            </button>
+        </div>
+    </mat-step>
+
+    <mat-step label="Review">
+        <dl class="review">
+            <dt>Patient</dt>
+            <dd>{{consultForm.$model().patient?.firstName}} {{consultForm.$model().patient?.lastName}}</dd>
+
+            <dt>Medic</dt>
+            <dd>{{consultForm.$medic()?.primaryName}} {{consultForm.$medic()?.surname}}</dd>
+
+            <dt>N° Consult</dt>
+            <dd>{{consultForm.$numConsult()}}</dd>
+
+            <dt>Date</dt>
+            <dd>{{consultForm.$model().consultDate | date:'dd/MM/yyyy'}}</dd>
+        </dl>
+
+        <div class="actions">
+            <button mat-stroked-button type="button" matStepperPrevious>
+                <mat-icon>navigate_before</mat-icon>
+                <span>Back</span>
+            </button>
+
+            <button mat-flat-button type="button" [disabled]="!consultForm.$canSave() || $saving()" (click)="save()">
+                <span>Save</span>
+                <mat-icon>save</mat-icon>
+            </button>
+        </div>
+    </mat-step>
+
+</mat-stepper>

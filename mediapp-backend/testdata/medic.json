@@ -1,0 +1,23 @@
+[
+  {
+    "idSpecialty": "<idSpecialty>",
+    "primaryName": "Jorge",
+    "surname": "Cardenas Demo",
+    "cmpMedic": "CMP000101",
+    "photo": "https://example.com/photos/medic-cardiologia-1.jpg"
+  },
+  {
+    "idSpecialty": "<idSpecialty>",
+    "primaryName": "Maria",
+    "surname": "Pineda Prueba",
+    "cmpMedic": "CMP000102",
+    "photo": "https://example.com/photos/medic-pediatria-1.jpg"
+  },
+  {
+    "idSpecialty": "<idSpecialty>",
+    "primaryName": "Rosa",
+    "surname": "Delgado Ejemplo",
+    "cmpMedic": "CMP000103",
+    "photo": "https://example.com/photos/medic-dermatologia-1.jpg"
+  }
+]

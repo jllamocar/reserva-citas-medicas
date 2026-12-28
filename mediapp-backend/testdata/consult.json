@@ -1,0 +1,34 @@
+[
+  {
+    "consult": {
+      "patient": { "idPatient": 1 },
+      "medic": { "idMedic": 3 },
+      "user": { "idUser": 1 },
+      "numConsult": "001",
+      "consultDate": "2026-10-25T09:30:00",
+      "details": [
+        { "diagnosis": "Hipertension arterial leve", "treatment": "Control de presion arterial y dieta baja en sal" },
+        { "diagnosis": "Deficit de vitamina D", "treatment": "Suplemento de vitamina D3 durante 3 meses" }
+      ]
+    },
+    "lstExam": [
+      { "idExam": 1 },
+      { "idExam": 2 }
+    ]
+  },
+  {
+    "consult": {
+      "patient": { "idPatient": 2 },
+      "medic": { "idMedic": 4 },
+      "user": { "idUser": 1 },
+      "numConsult": "002",
+      "consultDate": "2026-10-26T11:00:00",
+      "details": [
+        { "diagnosis": "Migrana sin aura", "treatment": "Analgesico segun indicacion y descanso en ambiente oscuro" }
+      ]
+    },
+    "lstExam": [
+      { "idExam": 1 }
+    ]
+  }
+]

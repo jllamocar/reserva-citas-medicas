@@ -1,0 +1,25 @@
+.example-container{
+    display: flex;
+    flex-direction: column;
+}
+
+.example-container>*{
+    width: 100%;
+}
+
+.invalid{
+    color: #b3261e;
+}
+
+.photo-field{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.photo-preview{
+    border-radius: 8px;
+    object-fit: cover;
+}

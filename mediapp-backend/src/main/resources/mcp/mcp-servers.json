@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "airbnb": {
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": [
+        "-y",
+        "@openbnb/mcp-server-airbnb",
+        "--ignore-robots-txt"
+      ]
+    },
+    "medical-mcp": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "D:\\juan\\1.MitoCode\\docente\\mcp\\medical-mcp\\build\\index.js"
+      ]
+    }
+  }
+}

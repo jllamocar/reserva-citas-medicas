@@ -1,0 +1,14 @@
+[
+  {
+    "nameExam": "Hemograma completo",
+    "descriptionExam": "Analisis de sangre que mide globulos rojos, globulos blancos, hemoglobina y plaquetas."
+  },
+  {
+    "nameExam": "Electrocardiograma",
+    "descriptionExam": "Registro de la actividad electrica del corazon para detectar arritmias y otras alteraciones."
+  },
+  {
+    "nameExam": "Perfil lipidico",
+    "descriptionExam": "Medicion de colesterol total, HDL, LDL y trigliceridos en sangre en ayunas."
+  }
+]

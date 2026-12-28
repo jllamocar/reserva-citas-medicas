@@ -1,0 +1,26 @@
+[
+  {
+    "firstName": "Lucia",
+    "lastName": "Prueba Ramirez",
+    "dni": "00000101",
+    "address": "Av. Ficticia 123, Lima",
+    "phone": "900000101",
+    "email": "lucia.prueba@example.com"
+  },
+  {
+    "firstName": "Carlos",
+    "lastName": "Demo Torres",
+    "dni": "00000102",
+    "address": "Jr. Ejemplo 456, Arequipa",
+    "phone": "900000102",
+    "email": "carlos.demo@example.com"
+  },
+  {
+    "firstName": "Ana",
+    "lastName": "Ficticia Lopez",
+    "dni": "00000103",
+    "address": "Calle Muestra 789, Trujillo",
+    "phone": "900000103",
+    "email": "ana.ficticia@example.com"
+  }
+]

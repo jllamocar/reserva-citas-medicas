@@ -1,0 +1,82 @@
+<form [formRoot]="medicForm.$form" (submit)="operate()">
+
+    <h2 mat-dialog-title>{{isEdit ? 'Edit medic' : 'New medic'}}</h2>
+
+    <mat-dialog-content class="example-container">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="Id" [formField]="medicForm.$form.idMedic">
+        </mat-form-field>
+
+        <mat-form-field>
+            <mat-label>SPECIALTY</mat-label>
+            <mat-select [formField]="medicForm.$form.idSpecialty">
+                @for (specialty of $specialties(); track specialty.idSpecialty) {
+                    <mat-option [value]="specialty.idSpecialty">{{specialty.nameSpecialty}}</mat-option>
+                }
+            </mat-select>
+            @if (medicForm.$form.idSpecialty().invalid() && medicForm.$form.idSpecialty().touched()) {
+                <small class="invalid">Es obligatorio</small>
+            }
+        </mat-form-field>
+
+        @if ($specialtiesError()) {
+            <p class="invalid" role="alert">No se pudieron cargar las especialidades.</p>
+        }
+
+        <mat-form-field>
+            <mat-label>FIRST NAME</mat-label>
+            <input matInput placeholder="First name" [formField]="medicForm.$form.primaryName">
+            @if (medicForm.$form.primaryName().invalid() && medicForm.$form.primaryName().touched()) {
+                <small class="invalid">Es obligatorio, de 3 a 70 caracteres</small>
+            }
+        </mat-form-field>
+
+        <mat-form-field>
+            <mat-label>LAST NAME</mat-label>
+            <input matInput placeholder="Last name" [formField]="medicForm.$form.surname">
+            @if (medicForm.$form.surname().invalid() && medicForm.$form.surname().touched()) {
+                <small class="invalid">Es obligatorio, de 3 a 70 caracteres</small>
+            }
+        </mat-form-field>
+
+        <mat-form-field>
+            <mat-label>CMP</mat-label>
+            <input matInput placeholder="CMP" [formField]="medicForm.$form.cmpMedic">
+            @if (medicForm.$form.cmpMedic().invalid() && medicForm.$form.cmpMedic().touched()) {
+                <small class="invalid">Es obligatorio, de 3 a 12 caracteres</small>
+            }
+        </mat-form-field>
+
+        <div class="photo-field">
+            @if (medicForm.$model().photo; as photo) {
+                <img class="photo-preview" [src]="photo" alt="Foto actual del medico" width="80" height="80">
+            }
+
+            <input #photoInput type="file" hidden [accept]="photoTypes" (change)="onFileSelected($event)">
+
+            <button mat-stroked-button type="button" (click)="photoInput.click()">
+                <span>PHOTO</span>
+                <mat-icon>upload</mat-icon>
+            </button>
+
+            <span aria-live="polite">{{medicForm.$file()?.name ?? 'JPEG, PNG, GIF o WEBP, maximo 2MB'}}</span>
+        </div>
+
+        @if (medicForm.$fileError(); as fileError) {
+            <p class="invalid" role="alert">{{fileError}}</p>
+        }
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-flat-button type="submit" [disabled]="medicForm.isInvalid()">
+            <span>OK</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" mat-dialog-close>
+            <span>cancel</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </mat-dialog-actions>
+</form>

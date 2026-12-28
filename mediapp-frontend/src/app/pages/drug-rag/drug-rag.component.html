@@ -1,0 +1,95 @@
+<div class="drug-rag">
+    <mat-toolbar class="drug-rag-header">
+        <mat-icon aria-hidden="true">medication</mat-icon>
+        <div class="titles">
+            <h1>Consulta de Medicamentos</h1>
+            <p>Respuestas basadas en el libro de farmacología cargado en el servidor.</p>
+        </div>
+    </mat-toolbar>
+
+    <mat-card appearance="outlined">
+        <mat-card-content>
+            <div class="search-row">
+                <mat-form-field class="term-field">
+                    <mat-label>Medicamento</mat-label>
+                    <mat-icon matPrefix aria-hidden="true">medication</mat-icon>
+                    <input matInput placeholder="Ej. aspirina" [maxLength]="maxLength" autocomplete="off"
+                        [value]="$draft()" (input)="onInput($event)" (keydown.enter)="search()">
+                    <mat-hint align="end">{{ $draft().length }} / {{ maxLength }}</mat-hint>
+                </mat-form-field>
+
+                <button mat-raised-button type="button"
+                    [disabled]="store.$loading() || isBlank()" (click)="search()">
+                    <mat-icon>search</mat-icon>
+                    Consultar
+                </button>
+
+                @if (!store.$loading() && (store.$hasResult() || store.$error())) {
+                    <button mat-button type="button" (click)="clear()">
+                        <mat-icon>clear</mat-icon>
+                        Limpiar
+                    </button>
+                }
+            </div>
+
+            @if (store.$isIdle()) {
+                <div class="chips" role="group" aria-label="Ejemplos de medicamentos">
+                    <span class="chips-label">Prueba con:</span>
+                    @for (example of examples; track example) {
+                        <button mat-stroked-button type="button" class="chip" (click)="pick(example)">{{ example }}</button>
+                    }
+                </div>
+            }
+
+            @if (store.$history().length > 0) {
+                <div class="chips" role="group" aria-label="Consultas recientes">
+                    <span class="chips-label">Recientes:</span>
+                    @for (term of store.$history(); track term) {
+                        <button mat-stroked-button type="button" class="chip" [disabled]="store.$loading()"
+                            (click)="pick(term)">
+                            <mat-icon>history</mat-icon>
+                            {{ term }}
+                        </button>
+                    }
+                </div>
+            }
+        </mat-card-content>
+    </mat-card>
+
+    <section class="result-area" aria-live="polite">
+        @if (store.$loading()) {
+            <div class="loading">
+                <mat-progress-bar mode="indeterminate" aria-label="Consultando el libro de farmacología"></mat-progress-bar>
+                <p>Analizando el documento de farmacología, esto puede tardar…</p>
+            </div>
+        } @else if (store.$error()) {
+            <div class="error-panel" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <span>No pudimos obtener la información en este momento.</span>
+                <button mat-flat-button type="button" (click)="store.retry()">
+                    <mat-icon>refresh</mat-icon>
+                    Reintentar
+                </button>
+            </div>
+        } @else if (store.$hasResult()) {
+            <mat-card appearance="outlined">
+                <mat-card-header>
+                    <mat-card-title>{{ store.$term() }}</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <!-- Texto plano: white-space pre-line conserva los saltos de linea del modelo -->
+                    <div class="answer">{{ store.$answer() }}</div>
+                    <p class="disclaimer">
+                        Respuesta generada sobre "Farmacología Médica: Teoría y Conceptos".
+                        No sustituye la indicación de un profesional de la salud.
+                    </p>
+                </mat-card-content>
+            </mat-card>
+        } @else {
+            <div class="idle">
+                <mat-icon aria-hidden="true">medication</mat-icon>
+                <p>Escribe el nombre de un medicamento para comenzar.</p>
+            </div>
+        }
+    </section>
+</div>

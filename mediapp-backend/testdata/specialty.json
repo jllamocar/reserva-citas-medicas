@@ -1,0 +1,14 @@
+[
+  {
+    "nameSpecialty": "Cardiologia",
+    "descriptionSpecialty": "Diagnostico y tratamiento de enfermedades del corazon y del sistema circulatorio."
+  },
+  {
+    "nameSpecialty": "Pediatria",
+    "descriptionSpecialty": "Atencion medica integral de bebes, ninos y adolescentes durante su crecimiento."
+  },
+  {
+    "nameSpecialty": "Dermatologia",
+    "descriptionSpecialty": "Cuidado y tratamiento de enfermedades de la piel, el cabello y las unas."
+  }
+]

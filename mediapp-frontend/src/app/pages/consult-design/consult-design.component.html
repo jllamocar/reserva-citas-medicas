@@ -1,0 +1,277 @@
+<header class="page-header">
+    <div class="page-header-content">
+        <span class="brand-tile"><mat-icon aria-hidden="true">add</mat-icon></span>
+        <div>
+            <h1>Registro de atenciones</h1>
+            <p>Nueva atención médica</p>
+        </div>
+    </div>
+</header>
+
+<main class="page">
+    @if (consultStore.$error()) {
+        <p class="invalid" role="alert">No se pudieron cargar los datos de la atención.</p>
+    }
+
+    <mat-stepper linear role="group" aria-label="Pasos para registrar la atención" [class.stepper-confirmed]="$confirmed()">
+
+        <ng-template matStepperIcon="done"><mat-icon aria-hidden="true">check</mat-icon></ng-template>
+        <ng-template matStepperIcon="edit"><mat-icon aria-hidden="true">check</mat-icon></ng-template>
+        <!-- Material muestra el numero en el paso activo aunque este completado -->
+        <ng-template matStepperIcon="number" let-index="index">
+            @if ($confirmed()) {
+                <mat-icon aria-hidden="true">check</mat-icon>
+            } @else {
+                {{index + 1}}
+            }
+        </ng-template>
+
+        <mat-step [completed]="consultForm.$dataComplete()" [editable]="!$confirmed() && !$saving()">
+            <ng-template matStepLabel>
+                <span class="step-overline">Paso 1</span>
+                <span class="step-title">Datos de la atención</span>
+            </ng-template>
+
+            <section class="panel">
+                <div class="panel-body">
+                    <div class="heading">
+                        <h2>Datos de la atención</h2>
+                        <p>Los campos marcados con * son obligatorios.</p>
+                    </div>
+
+                    <div class="fields-grid">
+                        <mat-form-field appearance="outline" hideRequiredMarker>
+                            <mat-label>Médico *</mat-label>
+                            <mat-select panelClass="consult-design-theme" [formField]="consultForm.$form.medic">
+                                @for (medic of consultStore.$medics(); track medic.idMedic) {
+                                    <mat-option [value]="medic">{{medic.primaryName}} {{medic.surname}} — {{consultStore.medicDetail(medic)}}</mat-option>
+                                }
+                            </mat-select>
+                            @if (consultForm.$form.medic().invalid() && consultForm.$form.medic().touched()) {
+                                <mat-hint class="invalid">Es obligatorio</mat-hint>
+                            }
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" hideRequiredMarker>
+                            <mat-label>Paciente *</mat-label>
+                            <mat-select panelClass="consult-design-theme" [formField]="consultForm.$form.patient">
+                                @for (patient of consultStore.$patients(); track patient.idPatient) {
+                                    <mat-option [value]="patient">{{patient.firstName}} {{patient.lastName}} · DNI {{patient.dni}}</mat-option>
+                                }
+                            </mat-select>
+                            @if (consultForm.$form.patient().invalid() && consultForm.$form.patient().touched()) {
+                                <mat-hint class="invalid">Es obligatorio</mat-hint>
+                            }
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" hideRequiredMarker>
+                            <mat-label>Fecha de atención *</mat-label>
+                            <input matInput [matDatepicker]="picker" [min]="consultForm.today" [formField]="consultForm.$form.consultDate">
+                            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                            <mat-datepicker #picker panelClass="consult-design-theme"></mat-datepicker>
+                            @if (consultForm.$form.consultDate().invalid() && consultForm.$form.consultDate().touched()) {
+                                <mat-hint class="invalid">Es obligatoria, desde hoy en adelante</mat-hint>
+                            }
+                        </mat-form-field>
+                    </div>
+
+                    <mat-form-field appearance="outline" hideRequiredMarker>
+                        <mat-label>Diagnóstico *</mat-label>
+                        <textarea matInput rows="3" placeholder="Diagnóstico principal y observaciones clínicas" [formField]="consultForm.$form.diagnosis"></textarea>
+                        @if (consultForm.$form.diagnosis().invalid() && consultForm.$form.diagnosis().touched()) {
+                            <mat-hint class="invalid">Es obligatorio, máximo {{maxDiagnosis}} caracteres</mat-hint>
+                        }
+                        <mat-hint align="end">{{consultForm.$model().diagnosis.length}} / {{maxDiagnosis}}</mat-hint>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" hideRequiredMarker>
+                        <mat-label>Tratamiento *</mat-label>
+                        <textarea matInput rows="3" placeholder="Medicamento, dosis, frecuencia, duración e indicaciones" [formField]="consultForm.$form.treatment"></textarea>
+                        @if (consultForm.$form.treatment().invalid() && consultForm.$form.treatment().touched()) {
+                            <mat-hint class="invalid">Es obligatorio, máximo {{maxTreatment}} caracteres</mat-hint>
+                        }
+                        <mat-hint align="end">{{consultForm.$model().treatment.length}} / {{maxTreatment}}</mat-hint>
+                    </mat-form-field>
+
+                    <fieldset class="exams">
+                        <legend>
+                            Exámenes solicitados
+                            <span class="secondary">· {{consultForm.$exams().length}} {{consultForm.$exams().length === 1 ? 'seleccionado' : 'seleccionados'}}</span>
+                        </legend>
+
+                        <div class="exam-grid">
+                            @for (exam of consultStore.$exams(); track exam.idExam) {
+                                <div class="exam-card" [class.exam-card-selected]="consultForm.$examIds().has(exam.idExam)">
+                                    <mat-checkbox [checked]="consultForm.$examIds().has(exam.idExam)" (change)="consultForm.toggleExam(exam)">{{exam.nameExam}}</mat-checkbox>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+
+                <footer class="panel-footer">
+                    <span></span>
+                    <div class="footer-end">
+                        <span role="status" [class]="consultForm.$dataComplete() ? 'hint-ok' : 'hint-pending'">
+                            {{consultForm.$dataComplete() ? 'Datos completos' : 'Falta: ' + consultForm.$missing().join(', ')}}
+                        </span>
+                        <button mat-flat-button type="button" matStepperNext [disabled]="!consultForm.$dataComplete()">
+                            <span>Siguiente</span>
+                            <mat-icon iconPositionEnd>navigate_next</mat-icon>
+                        </button>
+                    </div>
+                </footer>
+            </section>
+        </mat-step>
+
+        <mat-step [completed]="!!consultForm.$room()" [editable]="!$confirmed() && !$saving()">
+            <ng-template matStepLabel>
+                <span class="step-overline">Paso 2</span>
+                <span class="step-title">Consultorio</span>
+            </ng-template>
+
+            <section class="panel">
+                <div class="panel-body">
+                    <div class="heading">
+                        <h2>Selecciona el consultorio</h2>
+                        <p>Haz clic en una tarjeta para asignar el consultorio de la atención.</p>
+                    </div>
+
+                    <div class="room-grid">
+                        @for (room of consultRooms; track room.numConsult) {
+                            <button type="button" class="room-card"
+                                [class.room-card-selected]="consultForm.$room() === room"
+                                [attr.aria-pressed]="consultForm.$room() === room"
+                                (click)="consultForm.$room.set(room)">
+                                <span class="room-top">
+                                    <span class="room-id">
+                                        <span class="room-label mono">{{room.label}}</span>
+                                        <span class="room-floor">Piso {{room.floor}}</span>
+                                    </span>
+                                    <span class="check-circle">
+                                        @if (consultForm.$room() === room) {
+                                            <mat-icon aria-hidden="true">check</mat-icon>
+                                        }
+                                    </span>
+                                </span>
+                                <span class="room-specialty">{{room.specialty}}</span>
+                                <span class="room-equipment">
+                                    @for (item of room.equipment; track item) {
+                                        <span class="room-chip">{{item}}</span>
+                                    }
+                                </span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <footer class="panel-footer">
+                    <button mat-stroked-button type="button" matStepperPrevious>
+                        <mat-icon>navigate_before</mat-icon>
+                        <span>Atrás</span>
+                    </button>
+
+                    <div class="footer-end">
+                        <span role="status" [class]="consultForm.$room() ? 'hint-ok' : 'hint-neutral'">
+                            {{consultForm.$room() ? 'Consultorio ' + consultForm.$room().label + ' seleccionado' : 'Selecciona un consultorio'}}
+                        </span>
+                        <button mat-flat-button type="button" matStepperNext [disabled]="!consultForm.$room()">
+                            <span>Siguiente</span>
+                            <mat-icon iconPositionEnd>navigate_next</mat-icon>
+                        </button>
+                    </div>
+                </footer>
+            </section>
+        </mat-step>
+
+        <mat-step [completed]="$confirmed()" [state]="$confirmed() ? 'done' : 'number'">
+            <ng-template matStepLabel>
+                <span class="step-overline">Paso 3</span>
+                <span class="step-title">Resumen</span>
+            </ng-template>
+
+            <section class="panel">
+                @let model = consultForm.$model();
+
+                @if ($confirmed()) {
+                    <div class="success">
+                        <span class="success-icon"><mat-icon aria-hidden="true">check</mat-icon></span>
+                        <h2 #successHeading tabindex="-1">Atención registrada con éxito</h2>
+                        <p>
+                            La atención de <strong>{{model.patient?.firstName}} {{model.patient?.lastName}}</strong>
+                            con {{model.medic?.primaryName}} {{model.medic?.surname}} quedó registrada para el
+                            {{consultForm.$longDate()}} en el consultorio <strong>{{consultForm.$room()?.label}}</strong>.
+                        </p>
+                        <button mat-flat-button type="button" (click)="registerAnother()">Registrar otra atención</button>
+                    </div>
+                } @else {
+                    <div class="panel-body">
+                        <div class="heading">
+                            <h2>Resumen de la atención</h2>
+                            <p>Revisa los datos antes de confirmar.</p>
+                        </div>
+
+                        <dl class="summary-grid">
+                            <div class="summary-card">
+                                <dt>Médico</dt>
+                                <dd class="summary-value">{{model.medic?.primaryName}} {{model.medic?.surname}}</dd>
+                                @if (model.medic; as medic) {
+                                    <dd class="secondary">{{consultStore.medicDetail(medic)}}</dd>
+                                }
+                            </div>
+                            <div class="summary-card">
+                                <dt>Paciente</dt>
+                                <dd class="summary-value">{{model.patient?.firstName}} {{model.patient?.lastName}}</dd>
+                                <dd class="secondary">DNI {{model.patient?.dni}}</dd>
+                            </div>
+                            <div class="summary-card">
+                                <dt>Fecha de atención</dt>
+                                <dd class="summary-value">{{consultForm.$longDate()}}</dd>
+                            </div>
+                            <div class="summary-card summary-card-tinted">
+                                <dt>Consultorio</dt>
+                                <dd class="summary-number mono">{{consultForm.$room()?.label}}</dd>
+                                <dd class="secondary">Piso {{consultForm.$room()?.floor}} · {{consultForm.$room()?.specialty}}</dd>
+                            </div>
+                        </dl>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <span class="summary-label">Diagnóstico</span>
+                                <span class="summary-text">{{model.diagnosis}}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Tratamiento</span>
+                                <span class="summary-text">{{model.treatment}}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Exámenes solicitados · {{consultForm.$exams().length}}</span>
+                                <div class="pills">
+                                    @for (exam of consultForm.$exams(); track exam.idExam) {
+                                        <span class="pill">{{exam.nameExam}}</span>
+                                    } @empty {
+                                        <span class="secondary">Sin exámenes solicitados</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="panel-footer">
+                        <button mat-stroked-button type="button" matStepperPrevious [disabled]="$saving()">
+                            <mat-icon>navigate_before</mat-icon>
+                            <span>Atrás</span>
+                        </button>
+
+                        <!-- disabledInteractive: con disabled nativo el foco se perderia al enviar y habria que volver a tabular -->
+                        <button mat-flat-button type="button" disabledInteractive [disabled]="!consultForm.$canSave() || $saving()" (click)="save()">
+                            <span>Confirmar atención</span>
+                            <mat-icon iconPositionEnd>check</mat-icon>
+                        </button>
+                    </footer>
+                }
+            </section>
+        </mat-step>
+
+    </mat-stepper>
+</main>

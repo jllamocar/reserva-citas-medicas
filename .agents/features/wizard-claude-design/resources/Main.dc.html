@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wizard · Nueva atención médica</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #EEF2F0; font-family: 'Public Sans', system-ui, sans-serif; color: #14211D; box-sizing: border-box">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #D5DDDA">
+    <div style="max-width: 1040px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 12px">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 700; font-size: 15px">Registro de atenciones</span>
+        <span style="font-size: 13px; color: #4B5B56">Nueva atención médica</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1040px; margin: 0 auto; padding: 32px 24px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <nav aria-label="Pasos del wizard">
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <li style="flex: 1 1 220px; min-width: 0">
+            <button type="button" onClick="{{s.go}}" disabled="{{s.disabled}}" aria-current="{{s.ariaCurrent}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid {{s.border}}; background: {{s.bg}}; text-align: left; font: inherit; color: #14211D; cursor: {{s.cursor}}; opacity: {{s.opacity}}">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: {{s.dotBg}}; color: {{s.dotFg}}; border: 2px solid {{s.dotBorder}}; box-sizing: border-box">
+                <sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </sc-if>
+                <sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}">{{s.n}}</sc-if>
+              </span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 12px; font-weight: 600; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Paso {{s.n}}</span>
+                <span style="font-size: 15px; font-weight: 700">{{s.label}}</span>
+              </span>
+            </button>
+          </li>
+        </sc-for>
+      </ol>
+    </nav>
+
+    <section style="background: #FFFFFF; border: 1px solid #D5DDDA; border-radius: 14px; overflow: hidden">
+
+      <!-- ÉXITO -->
+      <sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 64px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+          <div style="width: 72px; height: 72px; border-radius: 50%; background: #E3F1EC; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </div>
+          <h2 style="margin: 0; font-size: 24px">Atención registrada con éxito</h2>
+          <p style="margin: 0; max-width: 520px; font-size: 15px; line-height: 1.55; color: #4B5B56">La atención de <strong style="color: #14211D">{{pacienteNombre}}</strong> con {{medicoNombre}} quedó registrada para el {{fechaLarga}} en el consultorio <strong style="color: #14211D">{{roomNum}}</strong>.</p>
+          <button type="button" onClick="{{reset}}" style="margin-top: 8px; height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Registrar otra atención</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{notConfirmed}}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 32px">
+
+          <!-- PASO 1 -->
+          <sc-if value="{{isStep1}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h2 style="margin: 0; font-size: 20px">Datos de la atención</h2>
+                <p style="margin: 0; font-size: 14px; color: #4B5B56">Los campos marcados con * son obligatorios.</p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <label for="f-medico" style="font-size: 14px; font-weight: 600">Médico *</label>
+                  <select id="f-medico" value="{{medicoId}}" onChange="{{onMedico}}" style="width: 100%; height: 44px; padding: 0 12px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #14211D; box-sizing: border-box">
+                    <option value="">Selecciona un médico</option>
+                    <sc-for list="{{medicos}}" as="m" hint-placeholder-count="5">
+                      <option value="{{m.id}}">{{m.nombre}} — {{m.esp}}</option>
+                    </sc-for>
+                  </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <label for="f-paciente" style="font-size: 14px; font-weight: 600">Paciente *</label>
+                  <select id="f-paciente" value="{{pacienteId}}" onChange="{{onPaciente}}" style="width: 100%; height: 44px; padding: 0 12px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #14211D; box-sizing: border-box">
+                    <option value="">Selecciona un paciente</option>
+                    <sc-for list="{{pacientes}}" as="p" hint-placeholder-count="5">
+                      <option value="{{p.id}}">{{p.nombre}} · HC {{p.hc}}</option>
+                    </sc-for>
+                  </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <label for="f-fecha" style="font-size: 14px; font-weight: 600">Fecha de atención *</label>
+                  <input id="f-fecha" type="date" min="{{hoy}}" value="{{fecha}}" onChange="{{onFecha}}" style="width: 100%; height: 44px; padding: 0 12px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #14211D; box-sizing: border-box">
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="f-diag" style="font-size: 14px; font-weight: 600">Diagnóstico *</label>
+                <textarea id="f-diag" value="{{diag}}" onChange="{{onDiag}}" placeholder="Diagnóstico principal y observaciones clínicas" style="width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; line-height: 1.5; color: #14211D; box-sizing: border-box; resize: vertical"></textarea>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="f-trat" style="font-size: 14px; font-weight: 600">Tratamiento *</label>
+                <textarea id="f-trat" value="{{trat}}" onChange="{{onTrat}}" placeholder="Medicamento, dosis, frecuencia, duración e indicaciones" style="width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; line-height: 1.5; color: #14211D; box-sizing: border-box; resize: vertical"></textarea>
+              </div>
+
+              <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 12px">
+                <legend style="padding: 0; margin-bottom: 12px; font-size: 14px; font-weight: 600">Exámenes solicitados <span style="font-weight: 400; color: #4B5B56">· {{examCount}}</span></legend>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px">
+                  <sc-for list="{{examList}}" as="ex" hint-placeholder-count="9">
+                    <label style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 8px; border: 1px solid {{ex.border}}; background: {{ex.bg}}; font-size: 14px; font-weight: {{ex.weight}}; cursor: pointer; box-sizing: border-box">
+                      <input type="checkbox" checked="{{ex.checked}}" onChange="{{ex.toggle}}" style="flex: none; width: 18px; height: 18px; margin: 0; accent-color: {{accent}}">
+                      <span>{{ex.label}}</span>
+                    </label>
+                  </sc-for>
+                </div>
+              </fieldset>
+            </div>
+          </sc-if>
+
+          <!-- PASO 2 -->
+          <sc-if value="{{isStep2}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h2 style="margin: 0; font-size: 20px">Selecciona el consultorio</h2>
+                <p style="margin: 0; font-size: 14px; color: #4B5B56">Haz clic en una tarjeta para asignar el consultorio de la atención.</p>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+                <sc-for list="{{rooms}}" as="r" hint-placeholder-count="6">
+                  <button type="button" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="position: relative; min-height: 180px; padding: 18px; border-radius: 12px; border: {{r.border}}; background: {{r.bg}}; color: #14211D; font: inherit; text-align: left; display: flex; flex-direction: column; gap: 12px; cursor: pointer; box-sizing: border-box">
+                    <span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%">
+                      <span style="display: flex; flex-direction: column; gap: 2px">
+                        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 600">{{r.num}}</span>
+                        <span style="font-size: 13px; color: #4B5B56">Piso {{r.floor}}</span>
+                      </span>
+                      <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid {{r.checkBorder}}; background: {{r.checkBg}}; color: #FFFFFF; box-sizing: border-box">
+                        <sc-if value="{{r.selected}}" hint-placeholder-val="{{ false }}">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                        </sc-if>
+                      </span>
+                    </span>
+                    <span style="font-size: 16px; font-weight: 700">{{r.esp}}</span>
+                    <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                      <sc-for list="{{r.equip}}" as="eq" hint-placeholder-count="3">
+                        <span style="font-size: 12px; padding: 4px 8px; border-radius: 999px; background: {{r.chipBg}}; color: #33433E">{{eq}}</span>
+                      </sc-for>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- PASO 3 -->
+          <sc-if value="{{isStep3}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h2 style="margin: 0; font-size: 20px">Resumen de la atención</h2>
+                <p style="margin: 0; font-size: 14px; color: #4B5B56">Revisa los datos antes de confirmar.</p>
+              </div>
+
+              <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+                <div style="border: 1px solid #D5DDDA; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+                  <dt style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Médico</dt>
+                  <dd style="margin: 0; font-size: 16px; font-weight: 700">{{medicoNombre}}</dd>
+                  <dd style="margin: 0; font-size: 14px; color: #4B5B56">{{medicoEsp}}</dd>
+                </div>
+                <div style="border: 1px solid #D5DDDA; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+                  <dt style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Paciente</dt>
+                  <dd style="margin: 0; font-size: 16px; font-weight: 700">{{pacienteNombre}}</dd>
+                  <dd style="margin: 0; font-size: 14px; color: #4B5B56">Historia clínica {{pacienteHc}}</dd>
+                </div>
+                <div style="border: 1px solid #D5DDDA; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+                  <dt style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Fecha de atención</dt>
+                  <dd style="margin: 0; font-size: 16px; font-weight: 700">{{fechaLarga}}</dd>
+                </div>
+                <div style="border: 1px solid #D5DDDA; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; background: #F6FAF8">
+                  <dt style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Consultorio</dt>
+                  <dd style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 600; color: {{accent}}">{{roomNum}}</dd>
+                  <dd style="margin: 0; font-size: 14px; color: #4B5B56">Piso {{roomFloor}} · {{roomEsp}}</dd>
+                </div>
+              </dl>
+
+              <div style="border: 1px solid #D5DDDA; border-radius: 10px">
+                <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Diagnóstico</span>
+                  <span style="font-size: 15px; line-height: 1.5; white-space: pre-line">{{diag}}</span>
+                </div>
+                <div style="padding: 16px; border-top: 1px solid #E4E9E7; display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Tratamiento</span>
+                  <span style="font-size: 15px; line-height: 1.5; white-space: pre-line">{{trat}}</span>
+                </div>
+                <div style="padding: 16px; border-top: 1px solid #E4E9E7; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-size: 12px; font-weight: 700; color: #4B5B56; text-transform: uppercase; letter-spacing: 0.06em">Exámenes solicitados · {{examTotal}}</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{examSel}}" as="e" hint-placeholder-count="3">
+                      <span style="font-size: 14px; padding: 6px 12px; border-radius: 999px; background: #E3F1EC">{{e}}</span>
+                    </sc-for>
+                    <sc-if value="{{noExams}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 14px; color: #4B5B56">Sin exámenes solicitados</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="padding: 18px 32px; border-top: 1px solid #D5DDDA; background: #FAFBFA; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{back}}" style="height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #B9C5C1; border-radius: 8px; background: #FFFFFF; color: #14211D; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                Atrás
+              </button>
+            </sc-if>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px">
+            <span style="font-size: 14px; color: {{hintColor}}">{{hint}}</span>
+            <button type="button" onClick="{{next}}" disabled="{{nextDisabled}}" style="height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 8px; background: {{nextBg}}; color: {{nextFg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: {{nextCursor}}">
+              {{nextLabel}}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{nextIcon}}"></path></svg>
+            </button>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0E6B5A","options":["#0E6B5A","#1F5FA8","#6B3FA0","#9A4A12"]},"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  getData() {
+    return {
+      medicos: [
+        { id: 'm1', nombre: 'Dra. Lucía Paredes Ríos', esp: 'Medicina interna' },
+        { id: 'm2', nombre: 'Dr. Martín Salazar Quispe', esp: 'Cardiología' },
+        { id: 'm3', nombre: 'Dra. Carmen Vílchez Ortega', esp: 'Pediatría' },
+        { id: 'm4', nombre: 'Dr. Andrés Huamán Castro', esp: 'Traumatología' },
+        { id: 'm5', nombre: 'Dra. Sofía Benavides Lara', esp: 'Dermatología' }
+      ],
+      pacientes: [
+        { id: 'p1', nombre: 'Rosa Elena Mendoza', hc: '00421' },
+        { id: 'p2', nombre: 'Jorge Luis Ramírez', hc: '00388' },
+        { id: 'p3', nombre: 'Valeria Cáceres Soto', hc: '00512' },
+        { id: 'p4', nombre: 'Miguel Ángel Torres', hc: '00297' },
+        { id: 'p5', nombre: 'Ana Lucía Flores', hc: '00634' }
+      ],
+      exams: [
+        { id: 'hemo', label: 'Hemograma completo' },
+        { id: 'glu', label: 'Glucosa en ayunas' },
+        { id: 'lip', label: 'Perfil lipídico' },
+        { id: 'crea', label: 'Creatinina' },
+        { id: 'orina', label: 'Examen de orina' },
+        { id: 'tiro', label: 'Perfil tiroideo' },
+        { id: 'rx', label: 'Radiografía de tórax' },
+        { id: 'eco', label: 'Ecografía abdominal' },
+        { id: 'ecg', label: 'Electrocardiograma' }
+      ],
+      rooms: [
+        { num: 'C-101', floor: 1, esp: 'Medicina general', equip: ['Camilla', 'Tensiómetro', 'Oxímetro'] },
+        { num: 'C-102', floor: 1, esp: 'Pediatría', equip: ['Camilla pediátrica', 'Balanza', 'Otoscopio'] },
+        { num: 'C-103', floor: 1, esp: 'Traumatología', equip: ['Negatoscopio', 'Camilla', 'Goniómetro'] },
+        { num: 'C-201', floor: 2, esp: 'Cardiología', equip: ['Electrocardiógrafo', 'Desfibrilador', 'Tensiómetro'] },
+        { num: 'C-202', floor: 2, esp: 'Dermatología', equip: ['Dermatoscopio', 'Lámpara de luz fría'] },
+        { num: 'C-203', floor: 2, esp: 'Ginecología', equip: ['Camilla ginecológica', 'Ecógrafo'] }
+      ]
+    };
+  }
+
+  renderVals() {
+    const D = this.getData();
+    const st = this.state || {};
+    const accent = this.props.accent ?? '#0E6B5A';
+    const v = (k, def) => (st[k] !== undefined ? st[k] : def);
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+
+    const step = v('step', 1);
+    const medicoId = v('medicoId', '');
+    const pacienteId = v('pacienteId', '');
+    const fecha = v('fecha', '');
+    const diag = v('diag', '');
+    const trat = v('trat', '');
+    const exams = v('exams', []);
+    const room = v('room', '');
+    const confirmed = v('confirmed', false);
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const hoy = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    const fechaPasada = !!fecha && fecha < hoy;
+
+    const medico = D.medicos.find((m) => m.id === medicoId);
+    const paciente = D.pacientes.find((p) => p.id === pacienteId);
+    const roomObj = D.rooms.find((r) => r.num === room);
+
+    const missing = [];
+    if (!medicoId) missing.push('médico');
+    if (!pacienteId) missing.push('paciente');
+    if (!fecha) missing.push('fecha');
+    else if (fechaPasada) missing.push('fecha desde hoy');
+    if (!diag.trim()) missing.push('diagnóstico');
+    if (!trat.trim()) missing.push('tratamiento');
+    const valid1 = missing.length === 0;
+    const valid2 = !!roomObj;
+
+    const steps = [
+      { n: 1, label: 'Datos de la atención' },
+      { n: 2, label: 'Consultorio' },
+      { n: 3, label: 'Resumen' }
+    ].map((s) => {
+      const done = confirmed || s.n < step;
+      const current = !confirmed && s.n === step;
+      const canJump = !confirmed && s.n < step;
+      return {
+        n: s.n,
+        label: s.label,
+        done,
+        notDone: !done,
+        disabled: !canJump,
+        ariaCurrent: current ? 'step' : 'false',
+        go: () => { if (canJump) this.setState({ step: s.n }); },
+        bg: current ? '#FFFFFF' : 'transparent',
+        border: current ? accent : '#D5DDDA',
+        cursor: canJump ? 'pointer' : 'default',
+        opacity: done || current ? '1' : '0.75',
+        dotBg: done ? accent : '#FFFFFF',
+        dotFg: done ? '#FFFFFF' : (current ? accent : '#4B5B56'),
+        dotBorder: done || current ? accent : '#B9C5C1'
+      };
+    });
+
+    const examList = D.exams.map((e) => {
+      const checked = exams.includes(e.id);
+      return {
+        label: e.label,
+        checked,
+        bg: checked ? '#E3F1EC' : '#FFFFFF',
+        border: checked ? accent : '#B9C5C1',
+        weight: checked ? '600' : '500',
+        toggle: () => this.setState({ exams: checked ? exams.filter((x) => x !== e.id) : exams.concat([e.id]) })
+      };
+    });
+    const examSel = D.exams.filter((e) => exams.includes(e.id)).map((e) => e.label);
+
+    const rooms = D.rooms.map((r) => {
+      const selected = r.num === room;
+      return {
+        num: r.num,
+        floor: r.floor,
+        esp: r.esp,
+        equip: r.equip,
+        selected,
+        pressed: selected ? 'true' : 'false',
+        border: selected ? '2px solid ' + accent : '1px solid #B9C5C1',
+        bg: selected ? '#F0F8F5' : '#FFFFFF',
+        chipBg: selected ? '#D6EBE3' : '#EEF2F0',
+        checkBg: selected ? accent : '#FFFFFF',
+        checkBorder: selected ? accent : '#B9C5C1',
+        pick: () => this.setState({ room: r.num })
+      };
+    });
+
+    let fechaLarga = '—';
+    if (fecha) {
+      try { fechaLarga = new Date(fecha + 'T00:00:00').toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (err) { fechaLarga = fecha; }
+    }
+
+    let hint = '', hintColor = '#4B5B56';
+    if (step === 1) { hint = valid1 ? 'Datos completos' : 'Falta: ' + missing.join(', '); hintColor = valid1 ? '#1E6B4A' : '#8A3B12'; }
+    if (step === 2) { hint = valid2 ? 'Consultorio ' + room + ' seleccionado' : 'Selecciona un consultorio'; hintColor = valid2 ? '#1E6B4A' : '#4B5B56'; }
+    const nextDisabled = (step === 1 && !valid1) || (step === 2 && !valid2);
+
+    const empty = { step: 1, medicoId: '', pacienteId: '', fecha: '', diag: '', trat: '', exams: [], room: '', confirmed: false };
+
+    return {
+      accent,
+      steps,
+      isStep1: step === 1,
+      isStep2: step === 2,
+      isStep3: step === 3,
+      confirmed,
+      notConfirmed: !confirmed,
+      medicos: D.medicos,
+      pacientes: D.pacientes,
+      medicoId, pacienteId, fecha, diag, trat, hoy,
+      onMedico: set('medicoId'),
+      onPaciente: set('pacienteId'),
+      onFecha: set('fecha'),
+      onDiag: set('diag'),
+      onTrat: set('trat'),
+      medicoNombre: medico ? medico.nombre : '—',
+      medicoEsp: medico ? medico.esp : '',
+      pacienteNombre: paciente ? paciente.nombre : '—',
+      pacienteHc: paciente ? paciente.hc : '—',
+      fechaLarga,
+      examList,
+      examSel,
+      examTotal: examSel.length,
+      noExams: examSel.length === 0,
+      examCount: examSel.length === 1 ? '1 seleccionado' : examSel.length + ' seleccionados',
+      rooms,
+      roomNum: roomObj ? roomObj.num : '—',
+      roomFloor: roomObj ? roomObj.floor : '—',
+      roomEsp: roomObj ? roomObj.esp : '',
+      showBack: step > 1,
+      back: () => this.setState({ step: Math.max(1, step - 1) }),
+      next: () => {
+        if (nextDisabled) return;
+        if (step < 3) this.setState({ step: step + 1 });
+        else this.setState({ confirmed: true });
+      },
+      nextDisabled,
+      nextLabel: step === 3 ? 'Confirmar atención' : 'Siguiente',
+      nextIcon: step === 3 ? 'M5 12.5l4.5 4.5L19 7.5' : 'M9 6l6 6-6 6',
+      nextBg: nextDisabled ? '#D5DDDA' : accent,
+      nextFg: nextDisabled ? '#4B5B56' : '#FFFFFF',
+      nextCursor: nextDisabled ? 'not-allowed' : 'pointer',
+      hint,
+      hintColor,
+      reset: () => this.setState(empty)
+    };
+  }
+}
+</script>
+</body>
+</html>

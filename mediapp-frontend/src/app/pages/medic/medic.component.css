@@ -1,0 +1,18 @@
+table {
+  width: 100%;
+}
+
+.mat-mdc-form-field {
+  font-size: 14px;
+  width: 100%;
+}
+
+.invalid {
+  color: #b3261e;
+}
+
+.medic-photo {
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}

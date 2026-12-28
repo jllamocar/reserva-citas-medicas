@@ -1,0 +1,99 @@
+spring:
+  application:
+    name: mediapp-backend
+  # Credenciales: variables de entorno o archivo .env (ver .env.example). Nunca escribir secretos aqui
+  # Dos rutas: arrancar desde mediapp-backend/ o desde la raiz del workspace (IntelliJ)
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:./mediapp-backend/.env[.properties]
+  # Resource Server: Spring descarga las claves publicas de Supabase y valida firma, issuer y expiracion
+  # Debe apuntar al MISMO proyecto que app.supabase.url, si no: 401 justo despues de un login correcto
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SUPABASE_URL}/auth/v1
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    database: postgresql
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      # Limite de la foto: MedicServiceImpl lee este mismo valor para no duplicarlo
+      max-file-size: ${MEDIC_PHOTO_MAX_SIZE:2MB}
+      # Mayor que max-file-size: la peticion tambien lleva la parte JSON medic
+      max-request-size: ${MEDIC_REQUEST_MAX_SIZE:3MB}
+
+  ai:
+    openai:
+      api-key: ${API_KEY}
+      model: gpt-5.5
+      embedding:
+        model: text-embedding-3-small
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        #table-name: vector_store_my_table
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: cosine_distance
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+    mcp:
+      client:
+        enabled: true
+        stdio:
+          servers-configuration: classpath:mcp/mcp-servers.json
+server:
+  tomcat:
+    # Tomcat debe drenar el resto de un archivo rechazado para que el cliente reciba el 413 y no un corte de conexion
+    max-swallow-size: 20MB
+
+supabase:
+  url: ${SUPABASE_URL}
+  key: ${SUPABASE_SERVICE_ROLE_KEY}
+  bucket: ${SUPABASE_BUCKET:photos}
+
+# Asistente MediBot (Claude): YA NO SE USA, MediBot ahora usa spring.ai.openai. Se conserva como referencia
+anthropic:
+  api-key: ${ANTHROPIC_API_KEY:}
+  model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+  url: https://api.anthropic.com/v1/messages
+  version: "2023-06-01"
+  max-tokens: 16000
+  # Respuestas de chat cortas: esfuerzo bajo para responder rapido
+  effort: low
+  timeout: 60s
+
+medic:
+  photo:
+    max-size: 2MB
+
+# Seguridad con Supabase Auth
+app:
+  auth:
+    # cookie | bearer: debe coincidir con environment.AUTH_MODE del frontend (cambiarlo requiere reiniciar)
+    mode: ${AUTH_MODE:cookie}
+    cookie:
+      # true en produccion (HTTPS)
+      secure: ${AUTH_COOKIE_SECURE:false}
+      # None si el frontend vive en otro dominio (requiere secure: true)
+      same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
+  supabase:
+    url: ${SUPABASE_URL}
+    # Clave publica (anon) de Supabase: sin ella el login no puede funcionar
+    anon-key: ${SUPABASE_ANON_KEY}
+    # Reutiliza supabase.key (SUPABASE_SERVICE_ROLE_KEY) para no duplicar el secreto. Nunca sale del servidor
+    service-role-key: ${supabase.key}
+  front:
+    url: ${FRONT_URL:http://localhost:4200}

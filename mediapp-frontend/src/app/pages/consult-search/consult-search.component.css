@@ -1,0 +1,65 @@
+:host{
+    display: block;
+    padding: 16px 24px;
+}
+
+h1{
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+p{
+    margin: 0;
+}
+
+.tab-form{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+}
+
+.tab-form mat-form-field{
+    width: 100%;
+}
+
+.actions{
+    display: flex;
+    justify-content: flex-end;
+}
+
+.results{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.invalid{
+    color: var(--mat-sys-error);
+    font-size: 13px;
+}
+
+/* Oculto a la vista pero disponible para el lector de pantalla */
+.visually-hidden{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.table-scroll{
+    overflow-x: auto;
+}
+
+table{
+    width: 100%;
+}
+
+.details-button{
+    --mat-button-filled-container-height: 32px;
+    white-space: nowrap;
+}

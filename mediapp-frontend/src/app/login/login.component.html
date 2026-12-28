@@ -1,0 +1,44 @@
+<main class="login-container">
+    <mat-card class="login-card" appearance="outlined">
+        <mat-card-header>
+            <mat-card-title>
+                <h1 class="login-title">MEDIAPP</h1>
+            </mat-card-title>
+            <mat-card-subtitle>Iniciar sesión</mat-card-subtitle>
+        </mat-card-header>
+
+        @if (loginStore.$loggingIn()) {
+            <mat-progress-bar mode="indeterminate" aria-label="Iniciando sesión"></mat-progress-bar>
+        }
+
+        <mat-card-content>
+            <form [formRoot]="loginForm.$form" class="login-form" (submit)="login()">
+
+                <mat-form-field>
+                    <mat-label>Email</mat-label>
+                    <input matInput type="email" autocomplete="username" [formField]="loginForm.$form.username">
+                    @if (loginForm.$form.username().touched() && loginForm.$form.username().errors().some(error => error.kind == 'required')) {
+                        <mat-error>Es obligatorio</mat-error>
+                    } @else if (loginForm.$form.username().touched() && loginForm.$form.username().errors().some(error => error.kind == 'email')) {
+                        <mat-error>Email no válido</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field>
+                    <mat-label>Password</mat-label>
+                    <input matInput type="password" autocomplete="current-password" [formField]="loginForm.$form.password">
+                    @if (loginForm.$form.password().touched() && loginForm.$form.password().errors().some(error => error.kind == 'required')) {
+                        <mat-error>Es obligatorio</mat-error>
+                    } @else if (loginForm.$form.password().touched() && loginForm.$form.password().errors().some(error => error.kind == 'minLength')) {
+                        <mat-error>Mínimo 3 caracteres</mat-error>
+                    }
+                </mat-form-field>
+
+                <button mat-flat-button type="submit" [disabled]="loginForm.isInvalid() || loginStore.$loggingIn()">
+                    <span>Ingresar</span>
+                    <mat-icon>login</mat-icon>
+                </button>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</main>

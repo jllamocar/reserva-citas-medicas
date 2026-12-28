@@ -1,0 +1,87 @@
+.example-container{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.example-container mat-form-field{
+    width: 100%;
+}
+
+.invalid{
+    color: #b3261e;
+}
+
+mat-accordion{
+    display: block;
+    margin-top: 16px;
+}
+
+.medic-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.medic-card{
+    cursor: pointer;
+}
+
+.medic-card-content{
+    display: flex;
+    justify-content: center;
+    padding-top: 12px;
+}
+
+.medic-card-photo{
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.medic-card-placeholder{
+    width: 96px;
+    height: 96px;
+    font-size: 96px;
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.medic-card-selected{
+    outline: 3px solid var(--mat-sys-primary);
+    background-color: var(--mat-sys-primary-container);
+}
+
+.number-button{
+    width: 90%;
+    height: 90%;
+    cursor: pointer;
+    border: 1px solid var(--mat-sys-outline);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--mat-sys-on-surface);
+}
+
+.number-button-selected{
+    background-color: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+}
+
+.actions{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.hint{
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.review dt{
+    font-weight: 500;
+}
+
+.review dd{
+    margin: 0 0 12px;
+}

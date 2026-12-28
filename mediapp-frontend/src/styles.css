@@ -1,0 +1,35 @@
+/* You can add global styles to this file, and also import other style files */
+.cancel-button {
+  background-color: red !important;
+  color: white !important;
+}
+/* Tema del wizard de diseno: va global porque los paneles de select y datepicker salen del componente */
+/* El :has alcanza el boton Cerrar del calendario, que vive fuera de mat-calendar */
+.consult-design-theme,
+.mat-datepicker-content:has(.consult-design-theme) {
+  --mat-sys-primary: #0E6B5A;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-primary-container: #E3F1EC;
+  --mat-sys-on-primary-container: #14211D;
+  --mat-sys-secondary-container: #E3F1EC;
+  --mat-sys-on-secondary-container: #14211D;
+  --mat-sys-on-surface: #14211D;
+  --mat-sys-on-surface-variant: #4B5B56;
+  --mat-sys-outline: #6F7E79;
+  --mat-sys-outline-variant: #D5DDDA;
+  --mat-sys-surface: #FFFFFF;
+  --mat-select-panel-background-color: #FFFFFF;
+  --mat-sys-body-large-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-body-medium-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-body-small-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-label-large-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-label-medium-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-label-small-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-title-small-font: 'Public Sans', system-ui, sans-serif;
+  --mat-sys-title-medium-font: 'Public Sans', system-ui, sans-serif;
+}
+
+/* panelClass del datepicker llega a mat-calendar, no al contenedor que pinta el fondo */
+.mat-datepicker-content:has(.consult-design-theme) {
+  --mat-datepicker-calendar-container-background-color: #FFFFFF;
+}

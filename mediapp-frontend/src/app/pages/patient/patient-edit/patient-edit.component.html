@@ -1,0 +1,65 @@
+<form [formRoot]="patientForm.$form" class="example-container" (submit)="operate()">
+
+    <mat-form-field>
+        <mat-label>ID</mat-label>
+        <input matInput placeholder="Id" [formField]="patientForm.$form.idPatient">
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>FIRST NAME</mat-label>
+        <input matInput placeholder="First name" [formField]="patientForm.$form.firstName">
+        @if (patientForm.$form.firstName().invalid() && patientForm.$form.firstName().touched()) {
+            <small class="invalid">Es obligatorio, de 3 a 70 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>LAST NAME</mat-label>
+        <input matInput placeholder="Last name" [formField]="patientForm.$form.lastName">
+        @if (patientForm.$form.lastName().invalid() && patientForm.$form.lastName().touched()) {
+            <small class="invalid">Es obligatorio, de 3 a 70 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>DNI</mat-label>
+        <input matInput placeholder="DNI" [formField]="patientForm.$form.dni">
+        @if (patientForm.$form.dni().invalid() && patientForm.$form.dni().touched()) {
+            <small class="invalid">Es obligatorio, exactamente 8 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>ADDRESS</mat-label>
+        <input matInput placeholder="Address" [formField]="patientForm.$form.address">
+        @if (patientForm.$form.address().invalid() && patientForm.$form.address().touched()) {
+            <small class="invalid">Maximo 150 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>PHONE</mat-label>
+        <input matInput placeholder="Phone" [formField]="patientForm.$form.phone">
+        @if (patientForm.$form.phone().invalid() && patientForm.$form.phone().touched()) {
+            <small class="invalid">Es obligatorio, exactamente 9 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>EMAIL</mat-label>
+        <input matInput placeholder="Email" [formField]="patientForm.$form.email">
+        @if (patientForm.$form.email().invalid() && patientForm.$form.email().touched()) {
+            <small class="invalid">Debe ser un email valido, maximo 55 caracteres</small>
+        }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="patientForm.isInvalid()">
+        <span>OK</span>
+        <mat-icon>done</mat-icon>
+    </button>
+
+    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/patient">
+        <span>cancel</span>
+        <mat-icon>cancel</mat-icon>
+    </button>
+</form>

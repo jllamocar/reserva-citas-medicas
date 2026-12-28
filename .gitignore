@@ -1,0 +1,37 @@
+# Secretos y configuracion local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-local.yaml
+application-local.yml
+application-local.properties
+.claude/settings.local.json
+
+# Backend (Maven)
+target/
+*.class
+
+# Frontend (Node / Angular)
+node_modules/
+dist/
+.angular/
+coverage/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Enlaces simbolicos con rutas absolutas de una sola maquina (los originales estan en .agents/skills)
+/mediapp-backend/.claude/skills/dr-jskill
+/mediapp-backend/.claude/skills/java-code-review
+/mediapp-backend/.claude/skills/java-testing
+
+# Sistema y logs
+*.log
+.DS_Store
+Thumbs.db

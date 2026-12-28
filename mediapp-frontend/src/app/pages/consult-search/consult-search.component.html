@@ -1,0 +1,104 @@
+<h1 lang="en">Search consults</h1>
+
+<mat-tab-group lang="en">
+    <!-- Cada pestana es un formulario: Enter y su boton Search envian solo sus campos -->
+    <mat-tab label="Patient data">
+        <form class="tab-form" novalidate (submit)="searchByPatient(); $event.preventDefault()">
+            <mat-form-field>
+                <mat-label>DNI</mat-label>
+                <input matInput inputmode="numeric" autocomplete="off" [formField]="searchForm.$patientForm.dni">
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>FULL NAME</mat-label>
+                <input matInput autocomplete="off" [formField]="searchForm.$patientForm.fullName">
+            </mat-form-field>
+
+            <div class="actions">
+                <button mat-flat-button type="submit">
+                    <mat-icon>search</mat-icon>
+                    <span>Search</span>
+                </button>
+            </div>
+        </form>
+    </mat-tab>
+
+    <mat-tab label="Dates">
+        <form class="tab-form" novalidate (submit)="searchByDates(); $event.preventDefault()">
+            <mat-form-field>
+                <mat-label>DATE RANGE</mat-label>
+                <mat-date-range-input [rangePicker]="rangePicker">
+                    <input #fromInput matStartDate aria-label="From" placeholder="dd/mm/aaaa" [formField]="searchForm.$datesForm.from">
+                    <input #toInput matEndDate aria-label="To" placeholder="dd/mm/aaaa" [formField]="searchForm.$datesForm.to">
+                </mat-date-range-input>
+                <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+                <mat-date-range-picker #rangePicker></mat-date-range-picker>
+                @if (searchForm.$datesError()) {
+                    <mat-hint class="invalid" lang="es">{{searchForm.$datesError()}}</mat-hint>
+                }
+            </mat-form-field>
+
+            <div class="actions">
+                <button mat-flat-button type="submit">
+                    <mat-icon>search</mat-icon>
+                    <span>Search</span>
+                </button>
+            </div>
+        </form>
+    </mat-tab>
+</mat-tab-group>
+
+<section class="results" aria-label="Resultados">
+    <!-- Con resultados la plantilla no muestra este texto, pero el lector de pantalla debe seguir anunciandolo -->
+    <p role="status" [class.visually-hidden]="searchStore.$consults().length > 0">{{$status()}}</p>
+
+    @if (searchStore.$loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Buscando consultas"></mat-progress-bar>
+    }
+
+    @if (searchStore.$searchError()) {
+        <p class="invalid" role="alert">No se pudo completar la búsqueda. Inténtalo de nuevo.</p>
+    }
+
+    @if (searchStore.$consults().length > 0) {
+        <div class="table-scroll">
+            <table mat-table [dataSource]="dataSource" aria-label="Consultas encontradas">
+
+                <ng-container matColumnDef="patient">
+                    <th mat-header-cell *matHeaderCellDef lang="en"> PATIENT </th>
+                    <td mat-cell *matCellDef="let row"> {{row.patient.firstName}} {{row.patient.lastName}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="medic">
+                    <th mat-header-cell *matHeaderCellDef lang="en"> MEDIC </th>
+                    <td mat-cell *matCellDef="let row"> {{row.medic.primaryName}} {{row.medic.surname}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="consultDate">
+                    <th mat-header-cell *matHeaderCellDef lang="en"> DATE </th>
+                    <td mat-cell *matCellDef="let row"> {{row.consultDate | date:'dd/MM/yyyy HH:mm a'}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef lang="en"> ACTIONS </th>
+                    <td mat-cell *matCellDef="let row">
+                        <!-- aria-label: todas las filas dicen View Details, el lector necesita saber de cual se trata -->
+                        <button mat-flat-button class="details-button" type="button" (click)="viewDetails(row)"
+                                [attr.aria-label]="'View Details: ' + row.patient.firstName + ' ' + row.patient.lastName + ', ' + (row.consultDate | date:'dd/MM/yyyy HH:mm')">
+                            <mat-icon>visibility</mat-icon>
+                            <span lang="en">View Details</span>
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+        </div>
+
+        <!-- Hasta una pagina de resultados no hace falta: la plantilla muestra solo la grilla -->
+        @if (searchStore.$consults().length > pageSize) {
+            <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 100]" aria-label="Paginación de resultados"></mat-paginator>
+        }
+    }
+</section>
