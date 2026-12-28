@@ -1,4 +1,4 @@
-# Registro de Médicos (MediApp)
+# reserva-citas-medicas
 
 Aplicación full-stack para gestionar médicos, especialidades, pacientes, exámenes y consultas, con autenticación, reportes y un asistente de IA. Proyecto del curso Full-Stack de MitoCode.
 
